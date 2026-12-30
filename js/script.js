@@ -250,7 +250,7 @@
 
 
 // 1. CARTE + FOND
-var map = L.map('map').setView([45.746649, 4.835437], 10);
+var map = L.map('map').setView([48.85755, 2.33985], 10);
 
 var fondClair = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
   maxZoom: 16, // ce fond ne va pas plus loin que le zoom 16
