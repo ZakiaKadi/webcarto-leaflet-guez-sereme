@@ -1,12 +1,26 @@
+var map = L.map('map').setView([48.85755, 2.33985], 11);
+var osmUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+var osmAttrib = 'Map data © OpenStreetMap contributors';
+var osm = new L.TileLayer(osmUrl, {
+  attribution: osmAttrib
+}).addTo(map);
 
-// var map = L.map('map');
-// var osmUrl = 'http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-// var osmAttrib = 'Map data © OpenStreetMap contributors';
-// var osm = new L.TileLayer(osmUrl, {
-//     attribution:
-//         osmAttrib
-// }).addTo(map);
-// map.setView([45.746649, 4.835437], 11);
+var ajouter_fontaine;
+
+async function charger_fontaine(url) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Erreur HTTP ${response.status} lors du chargement de ${url}`);
+  }
+
+  const fontaine = await response.json();
+  console.log('On a chargé un fichier fontaine :', fontaine);
+
+  ajouter_fontaine = L.geoJSON(fontaine).addTo(map);
+}
+
+charger_fontaine('data/fontaine_a_boire.geojson');
+
 
 // var lyon = L.marker([45.746649, 4.835437])
 // var paris = L.marker([48.856614, 2.3522219])
@@ -169,7 +183,7 @@
 //   );
 
 //   //
-//   // .on('click', ...) 
+//   // .on('click', ...)
 //   leaflet_object.on('click', function (event) {
 //     var my_leaflet_object = event.target;
 //     console.log('Zoom sur ' + my_leaflet_object.feature.properties.nom); // écrit dans la console (F12)
@@ -218,7 +232,7 @@
 
 
 
-// // 6. GESTIONNAIRE DE CALQUES 
+// // 6. GESTIONNAIRE DE CALQUES
 // L.control.layers(
 //   { 'Fond gris': fondClair },
 //   { 'Part des -20 ans': groupeCommunes }
@@ -249,35 +263,36 @@
 // }
 
 
-// 1. CARTE + FOND
-var map = L.map('map').setView([48.85755, 2.33985], 10);
+// // 1. CARTE + FOND
+// var map = L.map('map').setView([48.85755, 2.33985], 10);
 
-var fondClair = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-  maxZoom: 16, // ce fond ne va pas plus loin que le zoom 16
-  attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ'
-}).addTo(map);
-
-
-var map_b = L.map("map_b").setView([45.746649, 4.835437], 10);
-
-var CyclOSM = L.tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png', {
-	maxZoom: 20,
-	attribution: '<a href="https://github.com/cyclosm/cyclosm-cartocss-style/releases" title="CyclOSM - Open Bicycle render">CyclOSM</a> | Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-}).addTo(map_b);
+// var fondClair = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+//   maxZoom: 16, // ce fond ne va pas plus loin que le zoom 16
+//   attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ'
+// }).addTo(map);
 
 
-fetch('data/banc.json')
-  .then(response => response.json())
-  .then(data => {
-    var bancs = L.geoJSON(data)
-    var markers_clusters = new L.MarkerClusterGroup();
-    bancs.addTo(markers_clusters);
-    map.addLayer(markers_clusters);
-  });
+// var map_b = L.map("map_b").setView([45.746649, 4.835437], 10);
 
-// synchronize three maps
-map.sync(map_b, {offsetFn: L.Sync.offsetHelper([0, 1], [0, 0])});
-map_b.sync(map, {offsetFn: L.Sync.offsetHelper([0, 1], [0, 0])});
+// var CyclOSM = L.tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png', {
+// 	maxZoom: 20,
+// 	attribution: '<a href="https://github.com/cyclosm/cyclosm-cartocss-style/releases" title="CyclOSM - Open Bicycle render">CyclOSM</a> | Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+// }).addTo(map_b);
 
-// place B below A, and show a continuous map
-//map.sync(map_b, {offsetFn: L.Sync.offsetHelper([0, 1], [0, 0])});
+
+// fetch('data/banc.json')
+//   .then(response => response.json())
+//   .then(data => {
+//     var bancs = L.geoJSON(data)
+//     var markers_clusters = new L.MarkerClusterGroup();
+//     bancs.addTo(markers_clusters);
+//     map.addLayer(markers_clusters);
+//   });
+
+// // synchronize three maps
+// map.sync(map_b, {offsetFn: L.Sync.offsetHelper([0, 1], [0, 0])});
+// map_b.sync(map, {offsetFn: L.Sync.offsetHelper([0, 1], [0, 0])});
+
+// // place B below A, and show a continuous map
+// //map.sync(map_b, {offsetFn: L.Sync.offsetHelper([0, 1], [0, 0])});
+
