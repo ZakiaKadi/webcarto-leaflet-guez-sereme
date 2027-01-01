@@ -5,6 +5,25 @@ var osm = new L.TileLayer(osmUrl, {
   attribution: osmAttrib
 }).addTo(map);
 
+// Déclaration des fonds de carte et des couches superposées
+var baseLayers = {
+  'OpenStreetMap': osm
+};
+
+var coucheFontaines = L.layerGroup().addTo(map);
+var overlays = {
+  'Fontaine à boire': coucheFontaines
+};
+
+var gestion_couche = L.control.layers(baseLayers, overlays, {
+  collapsed: false
+}).addTo(map);
+
+var sidebar = document.getElementById('layer-control-panel');
+if (sidebar) {
+  sidebar.appendChild(gestion_couche.getContainer());
+}
+
 var ajouter_fontaine;
 
 async function charger_fontaine(url) {
@@ -16,10 +35,16 @@ async function charger_fontaine(url) {
   const fontaine = await response.json();
   console.log('On a chargé un fichier fontaine :', fontaine);
 
-  ajouter_fontaine = L.geoJSON(fontaine).addTo(map);
+  // Vider d'éventuelles données précédentes si la fonction est rappelée
+  coucheFontaines.clearLayers();
+
+  // Rattacher la couche GeoJSON au groupe contrôlé par gestion_couche
+  ajouter_fontaine = L.geoJSON(fontaine).addTo(coucheFontaines);
 }
 
 charger_fontaine('data/ilot_de_fraicheur_equi.geojson');
+
+
 
 
 // var lyon = L.marker([45.746649, 4.835437])
@@ -232,11 +257,8 @@ charger_fontaine('data/ilot_de_fraicheur_equi.geojson');
 
 
 
-// // 6. GESTIONNAIRE DE CALQUES
-// L.control.layers(
-//   { 'Fond gris': fondClair },
-//   { 'Part des -20 ans': groupeCommunes }
-// ).addTo(map);
+// 6. GESTIONNAIRE DE CALQUES
+
 
 // //7. contours de clic
 // function setStyles(element, styles) {
