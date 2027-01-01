@@ -19,7 +19,7 @@ async function charger_fontaine(url) {
   ajouter_fontaine = L.geoJSON(fontaine).addTo(map);
 }
 
-charger_fontaine('data/fontaine_a_boire.geojson');
+charger_fontaine('data/ilot_de_fraicheur_equi.geojson');
 
 
 // var lyon = L.marker([45.746649, 4.835437])
